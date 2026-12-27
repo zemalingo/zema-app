@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEMA - Leer Tigrinya</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f9f5;color:#263d30;font-family:Arial,sans-serif}
+header{height:65px;background:white;border-bottom:2px solid #e8eee8;
+display:flex;align-items:center;justify-content:space-around;position:sticky;top:0}
+main{max-width:520px;margin:auto;padding:20px 18px 100px}
+.logo{text-align:center;color:#239b50;font-size:30px;font-weight:900}
+.unit{background:#239b50;color:white;padding:18px;border-radius:17px;margin:22px 0;font-weight:bold}
+.path{display:flex;flex-direction:column;align-items:center;gap:12px}
+.lesson{width:76px;height:76px;border:0;border-radius:50%;background:#58c96e;
+color:white;font-size:30px;box-shadow:0 6px #299d4b;cursor:pointer}
+.lock{background:#cbd5cd;box-shadow:0 6px #aab5ac}
+.panel{background:white;border:2px solid #e7eee7;border-radius:18px;padding:20px;margin-top:20px}
+.word{font-size:29px;font-weight:bold;color:#269b50;text-align:center;margin:25px 0}
+.answers{display:grid;gap:12px;margin:20px 0}
+.answer{width:100%;padding:17px;background:white;border:2px solid #dce8dd;border-radius:13px;text-align:left;font-size:17px;cursor:pointer}
+.answer:disabled{opacity:1}
+.answer.correct{background:#d9f6df;border-color:#299d4b}
+.answer.wrong{background:#ffe5e5;border-color:#d94a4a}
+.primary{width:100%;padding:16px;background:#279e50;color:white;border:0;border-radius:13px;font-size:17px;font-weight:bold;cursor:pointer}
+.hidden{display:none}
+#message{text-align:center;font-weight:bold;min-height:25px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:15px}
+nav span{font-size:13px;font-weight:bold;color:#269b50}
+</style>
+</head>
+<body>
+
+<header>
+<b>❤️ <span id="hearts">5</span></b>
+<b>⭐ <span id="xp">0</span> XP</b>
+<b>🔥 1</b>
+</header>
+
+<main>
+<div class="logo">ZEMA 🦁</div>
+<p style="text-align:center">Leer Tigrinya elke dag!</p>
+
+<section id="map">
+<div class="unit">🌱 EENHEID 1: BEGROETINGEN</div>
+<div class="path">
+<button class="lesson" onclick="start()">★</button>
+<span>Les 1 · Hallo zeggen</span>
+<button class="lesson lock" disabled>★</button>
+<span>Les 2 · Hoe gaat het?</span>
+<button class="lesson lock" disabled>★</button>
+<span>Les 3 · Bedankt</span>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<p>LES 1 · VRAAG <span id="number">1</span></p>
+<h2>Wat betekent dit woord?</h2>
+
+<div class="panel">
+<div class="word" id="word"></div>
+<div id="message"></div>
+</div>
+
+<div class="answers" id="answers"></div>
+<button class="primary hidden" id="next" onclick="nextQuestion()">VERDER</button>
+</section>
+
+<section id="done" class="hidden panel" style="text-align:center">
+<div style="font-size:60px">🏆🦁</div>
+<h2>Les voltooid!</h2>
+<p>Goed gedaan!</p>
+<h2>⭐ <span id="earned">0</span> XP verdiend</h2>
+<button class="primary" onclick="home()">TERUG NAAR DE ROUTE</button>
+</section>
+</main>
+
+<nav>
+<span>🏠 Leren</span>
+<span>📖 Woorden</span>
+<span>👤 Profiel</span>
+</nav>
+
+<script>
+const questions=[
+{word:"Selam (ሰላም)",answer:"Hallo",options:["Tot ziens","Hallo","Dank je"]},
+{word:"Yekenyeley (የቐንየለይ)",answer:"Dank je",options:["Water","Dank je","Goedemorgen"]},
+{word:"Dehan do? (ደሓን ዶ?)",answer:"Hoe gaat het?",options:["Hoe gaat het?","Hallo","Dank je"]}
+];
+
+let index=0,xp=0,hearts=5,answered=false,earned=0;
+
+function show(id){
+["map","quiz","done"].forEach(x=>
+document.getElementById(x).classList.toggle("hidden",x!==id));
+}
+
+function start(){
+index=0;earned=0;show("quiz");render();
+}
+
+function render(){
+answered=false;
+const q=questions[index];
+document.getElementById("number").textContent=index+1;
+document.getElementById("word").textContent=q.word;
+document.getElementById("message").textContent="";
+document.getElementById("next").classList.add("hidden");
+
+const box=document.getElementById("answers");
+box.innerHTML="";
+
+q.options.forEach(option=>{
+const b=document.createElement("button");
+b.className="answer";
+b.textContent=option;
+b.onclick=()=>checkAnswer(option,b);
+box.appendChild(b);
+});
+}
+
+function checkAnswer(choice,button){
+if(answered)return;
+answered=true;
+
+const q=questions[index];
+const buttons=document.querySelectorAll(".answer");
+
+buttons.forEach(b=>{
+b.disabled=true;
+if(b.textContent===q.answer)b.classList.add("correct");
+});
+
+if(choice===q.answer){
+xp+=5;earned+=5;
+document.getElementById("message").textContent="✅ Goed gedaan! +5 XP";
+}else{
+hearts=Math.max(0,hearts-1);
+button.classList.add("wrong");
+document.getElementById("message").textContent="❌ Het juiste antwoord is: "+q.answer;
+}
+
+document.getElementById("xp").textContent=xp;
+document.getElementById("hearts").textContent=hearts;
+document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion(){
+index++;
+if(index<questions.length){
+render();
+}else{
+document.getElementById("earned").textContent=earned;
+show("done");
+}
+}
+
+function home(){show("map");}
+</script>
+</body>
+</html>
